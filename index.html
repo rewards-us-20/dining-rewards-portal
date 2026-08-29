@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>National Consumer Rewards Portal | Dining Opinion Survey</title>
+    <style>
+        :root {
+            --bg-color: #0b0d14;
+            --card-bg: rgba(18, 22, 34, 0.75);
+            --border-color: rgba(255, 187, 0, 0.25);
+            --primary-amber: #ffb700;
+            --accent-rose: #ff3366;
+            --text-main: #f3f4f6;
+            --text-sub: #9ca3af;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animated Backdrop */
+        .ambient-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            background: linear-gradient(135deg, #0f0c1b, #1e0915, #080f1d, #1a1005);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+        }
+
+        .light-orb {
+            position: absolute;
+            width: 350px;
+            height: 350px;
+            border-radius: 50%;
+            filter: blur(90px);
+            opacity: 0.35;
+            animation: floatOrb 12s ease-in-out infinite alternate;
+        }
+
+        .orb-1 {
+            top: 10%;
+            left: 15%;
+            background: var(--primary-amber);
+        }
+
+        .orb-2 {
+            bottom: 15%;
+            right: 15%;
+            background: var(--accent-rose);
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes floatOrb {
+            0% { transform: translateY(0) scale(1); }
+            100% { transform: translateY(-40px) scale(1.1); }
+        }
+
+        /* Status Bar */
+        .status-bar {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            text-align: center;
+            padding: 10px 15px;
+            font-size: 0.85rem;
+            color: var(--text-sub);
+            letter-spacing: 0.5px;
+        }
+
+        .status-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background-color: #10b981;
+            border-radius: 50%;
+            margin-right: 6px;
+            box-shadow: 0 0 8px #10b981;
+        }
+
+        /* Container & Card */
+        .main-container {
+            width: 90%;
+            max-width: 520px;
+            margin: 30px auto;
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 30px 24px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            text-align: center;
+        }
+
+        /* Animated Typography */
+        .hero-title {
+            font-size: 1.6rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, #fff, var(--primary-amber), #fff);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: textShimmer 4s linear infinite;
+            margin-bottom: 8px;
+        }
+
+        @keyframes textShimmer {
+            to { background-position: 200% center; }
+        }
+
+        .hero-subtitle {
+            font-size: 0.95rem;
+            color: var(--text-sub);
+            margin-bottom: 24px;
+            line-height: 1.4;
+        }
+
+        /* Image Glow Container */
+        .voucher-container {
+            perspective: 1000px;
+            margin-bottom: 24px;
+        }
+
+        .voucher-card {
+            position: relative;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(255, 183, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            animation: cardFloat 5s ease-in-out infinite alternate;
+        }
+
+        @keyframes cardFloat {
+            0% { transform: translateY(0) rotateX(0deg); }
+            100% { transform: translateY(-8px) rotateX(4deg); }
+        }
+
+        /* Fallback SVG Card Design */
+        .svg-voucher {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        /* Survey Steps */
+        .step-box {
+            display: none;
+        }
+
+        .step-box.active {
+            display: block;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question-text {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .btn-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-main);
+            padding: 14px 20px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .option-btn:hover {
+            background: rgba(255, 183, 0, 0.15);
+            border-color: var(--primary-amber);
+            transform: translateY(-2px);
+        }
+
+        /* CTA Glowing Button */
+        .cta-btn {
+            display: block;
+            width: 100%;
+            background: linear-gradient(90deg, #ff9900, #ff5500);
+            color: #fff;
+            text-decoration: none;
+            padding: 16px 20px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            box-shadow: 0 0 25px rgba(255, 120, 0, 0.5);
+            animation: pulseGlow 2s infinite;
+            border: none;
+            cursor: pointer;
+        }
+
+        @keyframes pulseGlow {
+            0% { box-shadow: 0 0 15px rgba(255, 120, 0, 0.4); transform: scale(1); }
+            50% { box-shadow: 0 0 30px rgba(255, 120, 0, 0.8); transform: scale(1.02); }
+            100% { box-shadow: 0 0 15px rgba(255, 120, 0, 0.4); transform: scale(1); }
+        }
+
+        /* Loader */
+        .loader-ring {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(255,255,255,0.1);
+            border-radius: 50%;
+            border-top-color: var(--primary-amber);
+            animation: spin 0.8s linear infinite;
+            margin: 15px 0;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .disclaimer-text {
+            font-size: 0.75rem;
+            color: var(--text-sub);
+            margin-top: 14px;
+            line-height: 1.3;
+        }
+
+        /* Legal Footer */
+        footer {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            text-align: center;
+            font-size: 0.72rem;
+            color: #6b7280;
+            line-height: 1.5;
+        }
+
+        footer a {
+            color: #9ca3af;
+            text-decoration: underline;
+            margin: 0 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ambient-bg">
+        <div class="light-orb orb-1"></div>
+        <div class="light-orb orb-2"></div>
+    </div>
+
+    <div class="status-bar">
+        <span class="status-dot"></span> Verified US Resident Portal &bull; Status: Offers Active
+    </div>
+
+    <main class="main-container">
+        <h1 class="hero-title">Buffalo Wild Wings Survey</h1>
+        <p class="hero-subtitle">Complete Market Research Survey &amp; Required Deals to Qualify for a $100 Reward Voucher</p>
+
+        <div class="voucher-container">
+            <div class="voucher-card">
+                <!-- HTML5 / SVG Metallic Reward Voucher (Zero-Broken-Image Fallback Design) -->
+                <svg class="svg-voucher" viewBox="0 0 500 300" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="cardBg" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#141414"/>
+                            <stop offset="50%" stop-color="#262626"/>
+                            <stop offset="100%" stop-color="#0a0a0a"/>
+                        </linearGradient>
+                        <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#ffb700"/>
+                            <stop offset="50%" stop-color="#ffe600"/>
+                            <stop offset="100%" stop-color="#ff9900"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="500" height="300" rx="16" fill="url(#cardBg)"/>
+                    <rect x="0" y="210" width="500" height="90" fill="#ffffff" opacity="0.03"/>
+                    
+                    <!-- Emblem Circle -->
+                    <circle cx="70" cy="65" r="28" fill="url(#goldGrad)"/>
+                    <path d="M 60 65 Q 70 50 80 65 Q 70 80 60 65 Z" fill="#141414"/>
+                    
+                    <!-- Card Brand Header -->
+                    <text x="110" y="72" fill="#ffffff" font-family="Arial, sans-serif" font-size="22" font-weight="bold" letter-spacing="1">BUFFALO WILD WINGS</text>
+                    
+                    <!-- Value Display -->
+                    <text x="360" y="180" fill="url(#goldGrad)" font-family="Arial, sans-serif" font-size="64" font-weight="900">$100</text>
+                    <text x="360" y="205" fill="#a3a3a3" font-family="Arial, sans-serif" font-size="12" letter-spacing="2">REWARD VOUCHER</text>
+                    
+                    <!-- Decorative Graphic Pattern -->
+                    <path d="M 40 230 C 120 180, 200 250, 280 200" stroke="url(#goldGrad)" stroke-width="3" fill="none" opacity="0.6"/>
+                    <path d="M 40 245 C 120 195, 200 265, 280 215" stroke="url(#goldGrad)" stroke-width="1.5" fill="none" opacity="0.3"/>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Step 1 -->
+        <div id="step1" class="step-box active">
+            <div class="question-text">How often do you visit Buffalo Wild Wings?</div>
+            <div class="btn-grid">
+                <button class="option-btn" onclick="nextStep(2)">Multiple times a month</button>
+                <button class="option-btn" onclick="nextStep(2)">Occasionally / Rare occasions</button>
+                <button class="option-btn" onclick="nextStep(2)">First time interested</button>
+            </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div id="step2" class="step-box">
+            <div class="question-text">What is your primary dining preference?</div>
+            <div class="btn-grid">
+                <button class="option-btn" onclick="nextStep(3)">Dine-in / Sports Bar Experience</button>
+                <button class="option-btn" onclick="nextStep(3)">Takeout &amp; Delivery</button>
+            </div>
+        </div>
+
+        <!-- Loader State -->
+        <div id="loaderStep" class="step-box">
+            <div class="question-text">Validating Responses...</div>
+            <div class="loader-ring"></div>
+            <p style="font-size: 0.85rem; color: var(--text-sub);">Checking available partner allocations</p>
+        </div>
+
+        <!-- Step 3 / Final CTA -->
+        <div id="step3" class="step-box">
+            <div class="question-text" style="color: var(--primary-amber);">Eligibility Confirmed!</div>
+            <p style="font-size: 0.9rem; color: var(--text-main); margin-bottom: 16px;">
+                Complete the required partner deals on the next page to claim your $100 reward.
+            </p>
+            <a href="https://rileymarker.com/show.php?l=0&amp;u=2551351&amp;id=73803&amp;tracking_id=siyam" class="cta-btn">
+                CLAIM YOUR REWARD NOW &rarr;
+            </a>
+            <div class="disclaimer-text">
+                Requires completion of specified partner deals to qualify for rewards.
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>
+            <a href="#">Privacy Policy</a> | <a href="#">Terms of Service</a> | <a href="#">Program Requirements</a> | <a href="#">FTC Compliance</a>
+        </p>
+        <p style="margin-top: 8px;">
+            Trade Names &amp; Trademarks: All trademarks, service marks, trade names, product names, and logos appearing on this site are the property of their respective owners. This website is an independent promotional portal and is not affiliated with, sponsored by, or endorsed by Buffalo Wild Wings or any featured brand. Participation in required sponsored partner deals is mandatory to qualify for reward distribution.
+        </p>
+    </footer>
+
+    <script>
+        function nextStep(stepNumber) {
+            document.querySelectorAll('.step-box').forEach(el => el.classList.remove('active'));
+            
+            if (stepNumber === 3) {
+                const loader = document.getElementById('loaderStep');
+                loader.classList.add('active');
+                setTimeout(() => {
+                    loader.classList.remove('active');
+                    document.getElementById('step3').classList.add('active');
+                }, 1200);
+            } else {
+                document.getElementById('step' + stepNumber).classList.add('active');
+            }
+        }
+    </script>
+</body>
+</html>
